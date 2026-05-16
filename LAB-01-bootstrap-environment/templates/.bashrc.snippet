@@ -1,0 +1,72 @@
+# ============================================================
+# DE Junior — bashrc/zshrc snippet
+# Added by LAB-01: bootstrap-environment
+# ============================================================
+
+# --- History tuning -----------------------------------------
+export HISTSIZE=100000
+export HISTFILESIZE=100000
+export HISTCONTROL=ignoredups:erasedups
+export HISTTIMEFORMAT="%F %T "
+# append, not overwrite
+shopt -s histappend 2>/dev/null || true
+
+# --- PATH ---------------------------------------------------
+export PATH="$HOME/bin:$PATH"
+
+# --- DE aliases ---------------------------------------------
+alias ll='ls -laF'
+alias la='ls -A'
+alias l='ls -CF'
+alias ..='cd ..'
+alias ...='cd ../..'
+
+# git
+alias gs='git status'
+alias gd='git diff'
+alias gl='git log --oneline --graph --decorate -20'
+alias gco='git checkout'
+alias gb='git branch'
+
+# docker
+alias dc='docker compose'
+alias dps='docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
+alias dlogs='docker logs -f --tail=100'
+
+# modern replacements
+alias cat='bat --paging=never --style=plain'
+alias grep='grep --color=auto'
+alias rgi='rg -i'
+
+# data engineering helpers
+alias jqp='jq -C . | less -R'
+alias logs='journalctl -u'
+alias ports='ss -tulpn 2>/dev/null || netstat -tulpn 2>/dev/null'
+
+# safety nets
+alias rm='rm -i'
+alias cp='cp -i'
+alias mv='mv -i'
+
+# --- fzf integration ----------------------------------------
+# Ctrl-R: fuzzy history search
+[ -f ~/.fzf.bash ] && source ~/.fzf.bash
+[ -f ~/.fzf.zsh ]  && source ~/.fzf.zsh
+
+# --- Editor -------------------------------------------------
+export EDITOR=vim
+export VISUAL=vim
+
+# --- starship prompt ----------------------------------------
+# (works in both bash and zsh)
+if command -v starship >/dev/null 2>&1; then
+    if [ -n "$BASH_VERSION" ]; then
+        eval "$(starship init bash)"
+    elif [ -n "$ZSH_VERSION" ]; then
+        eval "$(starship init zsh)"
+    fi
+fi
+
+# ============================================================
+# end LAB-01 snippet
+# ============================================================

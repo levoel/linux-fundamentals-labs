@@ -1,0 +1,49 @@
+[Unit]
+Description=Airflow log cleanup and archival
+Documentation=https://github.com/acme-corp/ops-tools/blob/main/airflow-log-cleanup/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=airflow
+Group=airflow
+
+# Path to script and arguments
+ExecStart=/opt/airflow-ops/bin/cleanup.sh \
+    --log-dir /var/log/airflow \
+    --retention-days 7 \
+    --s3-bucket acme-airflow-archive
+
+# Environment (do NOT put secrets here — use EnvironmentFile)
+Environment="AWS_DEFAULT_REGION=eu-central-1"
+
+# Secrets file (chmod 600, owned by airflow:airflow)
+EnvironmentFile=-/etc/airflow-ops/secrets.env
+
+# Logging via journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=airflow-log-cleanup
+
+# Resource limits (defensive)
+MemoryMax=512M
+CPUQuota=50%
+TasksMax=64
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/airflow /var/run /tmp
+PrivateTmp=true
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+# oneshot — don't restart, just exit
+Restart=no
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

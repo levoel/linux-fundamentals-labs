@@ -1,0 +1,21 @@
+[Unit]
+Description=Daily Airflow log cleanup timer
+Documentation=https://github.com/acme-corp/ops-tools
+
+[Timer]
+# Daily at 03:00 UTC
+OnCalendar=*-*-* 03:00:00
+
+# Add up to 10 minutes random delay (distribute load if multiple servers)
+RandomizedDelaySec=10m
+
+# If missed (server down at 03:00) — run catch-up on next boot
+Persistent=true
+
+# Связанный service unit (default = .timer name with .service)
+Unit=airflow-log-cleanup.service
+
+# Verify with: systemd-analyze calendar '*-*-* 03:00:00'
+
+[Install]
+WantedBy=timers.target
